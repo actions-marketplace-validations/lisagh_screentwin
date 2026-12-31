@@ -6,7 +6,7 @@ ScreenTwin is a free, open-source tool that checks whether your website and your
 
 This is a real result: a pull request changed the brand color, but one phone style still had the old one. [See the pull request that fails on purpose](https://github.com/lisagh/screentwin-example/pull/1), or [add the check to your own project](#check-every-pull-request).
 
-Version 0.6.0 covers web pages at desktop and phone sizes, Android screens, iOS Simulator screens, screenshots and source code.
+Version 0.7.0 covers web pages at desktop and phone sizes, Android screens, iOS Simulator screens, screenshots and source code.
 
 ## When to use it
 
@@ -83,7 +83,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: npm ci
       - run: npm start &
-      - uses: lisagh/screentwin@v0.6.0
+      - uses: lisagh/screentwin@v0.7.0
         with:
           pages: |
             Home: http://localhost:3000/
@@ -107,7 +107,7 @@ These two jobs go in the same workflow file. Change the build steps to match you
     steps:
       - uses: actions/checkout@v7
       - run: ./gradlew assembleDebug
-      - uses: lisagh/screentwin@v0.6.0
+      - uses: lisagh/screentwin@v0.7.0
         with:
           android-app: app/build/outputs/apk/debug/app-debug.apk
           pages: |
@@ -117,7 +117,7 @@ These two jobs go in the same workflow file. Change the build steps to match you
     steps:
       - uses: actions/checkout@v7
       - run: xcodebuild -scheme MyApp -sdk iphonesimulator -derivedDataPath build build
-      - uses: lisagh/screentwin@v0.6.0
+      - uses: lisagh/screentwin@v0.7.0
         with:
           ios-app: build/Build/Products/Debug-iphonesimulator/MyApp.app
           pages: |
@@ -204,7 +204,25 @@ npx screentwin compare ios android
 
 It lists the differences on each screen, and the files that have no partner in the other folder. Folders inside the two folders are included.
 
-ScreenTwin does not tap through an app by itself. If your UI tests already open your screens, let them save the screenshots.
+If your UI tests already open your screens, let them save the screenshots. If your screens open with links, ScreenTwin can take them itself, as shown below.
+
+`compare` only lists what it finds. Add `--fail-on differences,broken-text` to make it exit with 1, for example in a script. It then also fails when a screen has no matching label or no partner.
+
+### Compare your iOS and Android apps by link
+
+Give each screen a name and the link that opens it in each app:
+
+```bash
+npx screentwin check "Login: ios:myapp://login android:myapp://login" "Account: ios:myapp://account android:myapp://account" --ios-app com.example.app --android-app com.example.app
+```
+
+It opens each screen in both apps, waits until it stops moving, compares the labels and exits with 1 when they differ. Without a link, `"Home: ios android"` opens the first screen.
+
+- It needs a Mac, an iPhone Simulator and a running Android emulator or connected phone.
+- `--ios-app` and `--android-app` take the identifier of an app that is already installed, or a built `.app` and `.apk` to install.
+- Both apps are shown in their light theme. Add `--theme dark` to check the dark one.
+- It closes and reopens the app but keeps its data. For a screen behind a sign-in, sign in by hand first.
+- This works from the command line. The GitHub Action compares a website with one app at a time.
 
 ### Compare a design with the finished page
 
